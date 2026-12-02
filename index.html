@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleevenotes — Album cover art</title>
+<meta name="description" content="Imagined album covers.">
+<style>
+  :root {
+    --bg: #0e0e0f;
+    --fg: #ece8e1;
+    --muted: #8d8a84;
+    --accent: #d9c9a3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.5;
+  }
+  header {
+    text-align: center;
+    padding: 80px 20px 40px;
+  }
+  header h1 {
+    font-size: clamp(2rem, 6vw, 3.6rem);
+    font-weight: normal;
+    letter-spacing: 0.02em;
+    font-style: italic;
+  }
+  header p {
+    margin-top: 14px;
+    color: var(--muted);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    font-family: system-ui, sans-serif;
+  }
+  .rule {
+    width: 48px;
+    height: 1px;
+    background: var(--accent);
+    margin: 26px auto 0;
+  }
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 20px 80px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 28px;
+  }
+  .card {
+    background: none;
+    border: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+  }
+  .sleeve {
+    aspect-ratio: 1 / 1;
+    background: #1a1a1c;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card:hover .sleeve,
+  .card:focus-visible .sleeve {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.7);
+  }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+  .sleeve img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .placeholder {
+    padding: 20px;
+    text-align: center;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .caption { margin-top: 12px; }
+  .caption .title { font-size: 1.05rem; }
+  .caption .note {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-family: system-ui, sans-serif;
+  }
+  footer {
+    text-align: center;
+    padding: 40px 20px 70px;
+    color: var(--muted);
+    font-family: system-ui, sans-serif;
+    font-size: 0.85rem;
+    border-top: 1px solid #222;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer .about { max-width: 520px; margin: 0 auto 18px; line-height: 1.6; }
+
+  /* Lightbox */
+  #lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(8,8,9,0.95);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 10;
+    padding: 20px;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox .frame {
+    max-width: min(90vw, 900px);
+    max-height: 78vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #lightbox img {
+    max-width: 100%;
+    max-height: 78vh;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+  }
+  #lightbox .placeholder {
+    width: min(80vw, 520px);
+    aspect-ratio: 1/1;
+    background: #1a1a1c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #lightbox .lb-caption { margin-top: 18px; text-align: center; }
+  #lightbox .lb-title { font-size: 1.3rem; font-style: italic; }
+  #lightbox .lb-note {
+    color: var(--muted);
+    font-family: system-ui, sans-serif;
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+  .lb-btn {
+    position: absolute;
+    background: none;
+    border: none;
+    color: var(--fg);
+    font-size: 2.2rem;
+    cursor: pointer;
+    padding: 12px 18px;
+    opacity: 0.7;
+  }
+  .lb-btn:hover, .lb-btn:focus-visible { opacity: 1; }
+  #lb-close { top: 10px; right: 14px; }
+  #lb-prev { left: 6px; top: 50%; transform: translateY(-50%); }
+  #lb-next { right: 6px; top: 50%; transform: translateY(-50%); }
+
+  @media (max-width: 600px) {
+    header { padding-top: 56px; }
+    .grid { gap: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sleevenotes</h1>
+  <p>Album cover art</p>
+  <div class="rule"></div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <p class="about">
+    i'm ok by myself, don't you know?
+  </p>
+  <p><a href="mailto:myself@thereisalight.co">myself@thereisalight.co</a></p>
+</footer>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Cover viewer">
+  <button class="lb-btn" id="lb-close" aria-label="Close">&times;</button>
+  <button class="lb-btn" id="lb-prev" aria-label="Previous">&#8249;</button>
+  <button class="lb-btn" id="lb-next" aria-label="Next">&#8250;</button>
+  <div class="frame" id="lb-frame"></div>
+  <div class="lb-caption">
+    <div class="lb-title" id="lb-title"></div>
+    <div class="lb-note" id="lb-note"></div>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   ADD YOUR COVERS HERE.
+   1. Put the image in the "images" folder (JPG or PNG, square works best).
+   2. Add one line below with the filename, a made-up album title,
+      and an optional description (leave it as "" for none).
+   ------------------------------------------------------------------ */
+const covers = [
+  { file: "cover1.jpg", title: "Kerching",                          note: "" },
+  { file: "cover2.jpg", title: "Make-Up Is a Lie",                  note: "" },
+  { file: "cover3.jpg", title: "Lester Bangs",                      note: "" },
+  { file: "cover4.jpg", title: "Make-Up Is a Lie (Second Edition)", note: "" },
+  { file: "cover5.jpg", title: "Kerching Kerching",                 note: "" }
+];
+/* ------------------------------------------------------------------ */
+
+const grid = document.getElementById("grid");
+const lb = document.getElementById("lightbox");
+const lbFrame = document.getElementById("lb-frame");
+const lbTitle = document.getElementById("lb-title");
+const lbNote = document.getElementById("lb-note");
+let current = 0;
+
+function makeVisual(c, forLightbox) {
+  const wrap = document.createElement("div");
+  const img = new Image();
+  img.alt = c.title;
+  img.loading = "lazy";
+  img.onerror = () => {
+    wrap.innerHTML = "";
+    const ph = document.createElement("div");
+    ph.className = "placeholder";
+    ph.textContent = c.title;
+    wrap.appendChild(ph);
+  };
+  img.src = "images/" + c.file;
+  wrap.appendChild(img);
+  if (!forLightbox) {
+    wrap.style.width = "100%";
+    wrap.style.height = "100%";
+  }
+  return wrap;
+}
+
+covers.forEach((c, i) => {
+  const card = document.createElement("button");
+  card.className = "card";
+  card.setAttribute("aria-label", "View " + c.title);
+
+  const sleeve = document.createElement("div");
+  sleeve.className = "sleeve";
+  sleeve.appendChild(makeVisual(c, false));
+
+  const cap = document.createElement("div");
+  cap.className = "caption";
+  const t = document.createElement("div");
+  t.className = "title";
+  t.textContent = c.title;
+  const n = document.createElement("div");
+  n.className = "note";
+  n.textContent = c.note || "";
+  cap.append(t, n);
+
+  card.append(sleeve, cap);
+  card.addEventListener("click", () => openLightbox(i));
+  grid.appendChild(card);
+});
+
+function show(i) {
+  current = (i + covers.length) % covers.length;
+  const c = covers[current];
+  lbFrame.innerHTML = "";
+  lbFrame.appendChild(makeVisual(c, true));
+  lbTitle.textContent = c.title;
+  lbNote.textContent = c.note || "";
+}
+function openLightbox(i) {
+  show(i);
+  lb.classList.add("open");
+  document.body.style.overflow = "hidden";
+  document.getElementById("lb-close").focus();
+}
+function closeLightbox() {
+  lb.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+document.getElementById("lb-close").addEventListener("click", closeLightbox);
+document.getElementById("lb-prev").addEventListener("click", () => show(current - 1));
+document.getElementById("lb-next").addEventListener("click", () => show(current + 1));
+lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
+document.addEventListener("keydown", (e) => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") show(current - 1);
+  if (e.key === "ArrowRight") show(current + 1);
+});
+</script>
+</body>
+</html>
